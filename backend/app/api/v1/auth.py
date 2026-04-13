@@ -1,8 +1,8 @@
 from datetime import timedelta
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Form, Request
 from sqlalchemy.orm import Session
 from fastapi.security import OAuth2PasswordRequestForm
-from typing import Any
+from typing import Any, Optional, Annotated
 
 from app.api.deps import get_db
 from app.core.security import verify_password, get_password_hash, create_access_token
@@ -31,12 +31,41 @@ def register(user_in: UserCreate, db: Session = Depends(get_db)) -> Any:
     return user
 
 @router.post("/login", response_model=Token)
-def login(user_credentials: UserLogin, db: Session = Depends(get_db)) -> Any:
+async def login(
+    request: Request,
+    db: Session = Depends(get_db),
+    username: Annotated[Optional[str], Form()] = None,
+    password: Annotated[Optional[str], Form()] = None
+) -> Any:
     """
-    Login using JSON body format as requested.
+    Login using either OAuth2 form format or JSON body format.
+    - OAuth2 form: username (email) and password fields
+    - JSON body: email and password fields
     """
-    user = db.query(User).filter(User.email == user_credentials.email).first()
-    if not user or not verify_password(user_credentials.password, user.hashed_password):
+    email = None
+    pwd = None
+    
+    if username and password:
+        email = username
+        pwd = password
+    else:
+        content_type = request.headers.get("content-type", "")
+        if "application/json" in content_type:
+            try:
+                body = await request.json()
+                email = body.get("email")
+                pwd = body.get("password")
+            except Exception:
+                pass
+    
+    if not email or not pwd:
+        raise HTTPException(
+            status_code=400,
+            detail="Please provide login credentials"
+        )
+    
+    user = db.query(User).filter(User.email == email).first()
+    if not user or not verify_password(pwd, user.hashed_password):
         raise HTTPException(
             status_code=400, detail="Incorrect email or password"
         )
