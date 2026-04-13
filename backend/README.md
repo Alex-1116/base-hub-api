@@ -64,8 +64,22 @@ alembic upgrade head
 
 ### 3. 启动服务
 
+**方法一：本地启动**
+
 ```bash
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+**方法二：Docker 启动（推荐用于隔离环境测试或部署）**
+
+项目内置了 Dockerfile，您可以通过以下命令快速打包并运行容器：
+
+```bash
+# 1. 在 backend/ 目录下构建 Docker 镜像
+docker build -t base-hub-api .
+
+# 2. 运行 Docker 容器（将容器内的 8000 端口映射到宿主机的 8000 端口）
+docker run -d -p 8000:8000 --name base-hub-container base-hub-api
 ```
 
 服务启动后：
