@@ -8,6 +8,7 @@ from app.main import app
 from app.core.database import Base
 from app.api.deps import get_db
 from app.models.user import User
+from app.models.article import Article
 
 # Use an in-memory SQLite database for tests
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
