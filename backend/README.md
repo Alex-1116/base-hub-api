@@ -98,6 +98,58 @@ docker run -d -p 8000:8000 --name base-hub-container base-hub-api
 PYTHONPATH=. pytest tests/ -v
 ```
 
+## 📚 API 模块文档
+
+### 文章管理 (Articles)
+
+文章模块提供轻量级文章发布功能，支持用户创建、查看、修改和删除文章。
+
+#### 数据模型
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | Integer | 主键 |
+| title | String | 文章标题（必填） |
+| content | Text | 文章正文（必填） |
+| author_id | Integer | 作者ID（外键关联 users.id） |
+| created_at | DateTime | 创建时间 |
+| updated_at | DateTime | 更新时间 |
+
+#### API 接口
+
+| 方法 | 路径 | 描述 | 认证要求 |
+|------|------|------|----------|
+| POST | `/api/v1/articles/` | 创建新文章 | 需登录 |
+| GET | `/api/v1/articles/` | 分页获取文章列表 | 免登录 |
+| GET | `/api/v1/articles/{id}` | 获取文章详情 | 免登录 |
+| PUT | `/api/v1/articles/{id}` | 修改文章 | 需登录（仅作者） |
+| DELETE | `/api/v1/articles/{id}` | 删除文章 | 需登录（仅作者） |
+
+#### 接口详情
+
+**POST /api/v1/articles/**
+- 创建新文章，当前登录用户自动设为作者
+- 请求体：`{"title": "文章标题", "content": "文章内容"}`
+- 响应：完整的文章对象（包含作者信息）
+
+**GET /api/v1/articles/**
+- 分页获取所有文章列表
+- 查询参数：`skip`（偏移量，默认0）、`limit`（每页数量，默认10，最大100）
+- 响应：文章列表
+
+**GET /api/v1/articles/{id}**
+- 根据 ID 获取文章详情
+- 响应：完整的文章对象（包含作者信息）
+
+**PUT /api/v1/articles/{id}**
+- 修改文章，只能修改自己创建的文章
+- 请求体：`{"title": "新标题", "content": "新内容"}`（字段可选）
+- 权限控制：非作者返回 403 Forbidden
+
+**DELETE /api/v1/articles/{id}**
+- 删除文章，只能删除自己创建的文章
+- 权限控制：非作者返回 403 Forbidden
+
 ## 💡 如何添加新模块？
 
 如果您想添加一个新模块（例如：文章管理 `articles`）：

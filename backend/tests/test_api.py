@@ -25,7 +25,7 @@ def test_register_existing_user(client):
 def test_login_success(client):
     response = client.post(
         "/api/v1/auth/login",
-        json={"email": "test@test.com", "password": "password123"}
+        data={"username": "test@test.com", "password": "password123"}
     )
     assert response.status_code == 200
     data = response.json()
@@ -35,7 +35,7 @@ def test_login_success(client):
 def test_login_failure(client):
     response = client.post(
         "/api/v1/auth/login",
-        json={"email": "test@test.com", "password": "wrongpassword"}
+        data={"username": "test@test.com", "password": "wrongpassword"}
     )
     assert response.status_code == 400
     assert response.json() == {"code": 400, "message": "Incorrect email or password"}
@@ -44,7 +44,7 @@ def test_get_current_user(client):
     # First login to get token
     login_response = client.post(
         "/api/v1/auth/login",
-        json={"email": "test@test.com", "password": "password123"}
+        data={"username": "test@test.com", "password": "password123"}
     )
     token = login_response.json()["access_token"]
 
