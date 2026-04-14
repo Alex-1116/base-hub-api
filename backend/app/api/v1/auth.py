@@ -31,12 +31,15 @@ def register(user_in: UserCreate, db: Session = Depends(get_db)) -> Any:
     return user
 
 @router.post("/login", response_model=Token)
-def login(user_credentials: UserLogin, db: Session = Depends(get_db)) -> Any:
+def login(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db)
+) -> Any:
     """
-    Login using JSON body format as requested.
+    Login using OAuth2 form format (compatible with Swagger UI).
     """
-    user = db.query(User).filter(User.email == user_credentials.email).first()
-    if not user or not verify_password(user_credentials.password, user.hashed_password):
+    user = db.query(User).filter(User.email == form_data.username).first()
+    if not user or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(
             status_code=400, detail="Incorrect email or password"
         )
