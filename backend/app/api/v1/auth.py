@@ -31,11 +31,15 @@ def register(user_in: UserCreate, db: Session = Depends(get_db)) -> Any:
     return user
 
 @router.post("/login", response_model=Token)
-def login(user_credentials: UserLogin, db: Session = Depends(get_db)) -> Any:
+def login(
+    user_credentials: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db)
+) -> Any:
     """
-    Login using JSON body format as requested.
+    OAuth2 compatible token login, get an access token for future requests.
+    Use username field for email.
     """
-    user = db.query(User).filter(User.email == user_credentials.email).first()
+    user = db.query(User).filter(User.email == user_credentials.username).first()
     if not user or not verify_password(user_credentials.password, user.hashed_password):
         raise HTTPException(
             status_code=400, detail="Incorrect email or password"
